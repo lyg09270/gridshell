@@ -7,8 +7,6 @@
 ## UVH 单位关系
 
 ![Cup 与 Box 的 UVH 单位关系](docs/images/uvh-units.png)
-
-U/V 表示 42 mm 平面网格。当前 H 按单个 Cup 的实际总高定义：0.5H＝12.5 mm，1H＝25 mm，2H＝50 mm，底脚已包含在总高内。Cup 间浅定位重叠 0.25 mm，叠放总高为各杯高度之和减去接口重叠量。
 ## 生成示例
 
 在项目根目录运行以下命令，确保 `openscad` 已加入 PATH。箱体命令使用 Windows PowerShell 的 `--%` 保留字符串参数引号，请整行运行。
