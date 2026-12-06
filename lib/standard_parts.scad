@@ -1,4 +1,4 @@
-/* Shallow-interface cups and case adapter, generated from editable 2D profiles.
+/* Grid-foot cups and matching case locators, from editable 2D profiles.
  * Original rugged shell: Stephen Kent, CC BY-SA 4.0; see UPSTREAM.txt.
  */
 include <standard_interface.scad>
@@ -6,51 +6,103 @@ include <../modules/rugged_box/rugged-box-library.scad>
 
 function rb_color(which) = which=="top" ? "DarkSlateGray" : "DimGray";
 
+// Straight-sided slot closing at one shared V apex at the base top.
+// Only the overall cup perimeter is rounded; grid slots have planar faces.
+module standard_cup_grid_relief(length) {
+    g=STD_CUP_BASE_CHAMFER;
+    lead=STD_CUP_BOTTOM_CHAMFER;
+    assert(lead>0 && lead<STD_CUP_BASE_STRAIGHT);
+    translate([0,length/2,0]) rotate([90,0,0])
+        linear_extrude(height=length,center=true)
+            polygon([[-g-lead,-STD_JOIN],[g+lead,-STD_JOIN],
+                [g+lead,0],[g,lead],
+                [g,STD_CUP_BASE_STRAIGHT],[0,STD_CUP_BASE_HEIGHT],
+                [-g,STD_CUP_BASE_STRAIGHT],[-g,lead],[-g-lead,0]]);
+}
+
 module standard_cup(u=1,v=1,h=1) {
     assert(std_integer(u) && std_integer(v) && std_cup_height(h),
         "Cup U/V must be integers; H must be >= 0.5 in steps of 0.5.");
     outer=std_cup_outer(u,v);
     inner=std_cup_inner(u,v);
+    tip=std_cup_tip(u,v);
+    tip_r=std_cup_tip_radius();
+    lead=STD_CUP_BOTTOM_CHAMFER;
     mouth=std_cup_mouth(u,v);
-    transition=STD_CUP_MOUTH_WALL-STD_CUP_WALL;
-    mouth_z=std_cup_top(h)-STD_CUP_MOUTH_DEPTH;
-    body_top=mouth_z-transition;
-    assert(transition>=0 && body_top>STD_CUP_INNER_FLOOR);
+    mouth_r=std_cup_mouth_radius();
+    stop_opening=std_cup_bottom(u,v)-[2,2]*STD_CUP_STOP_OVERLAP;
+    stop_r=std_cup_bottom_radius()-STD_CUP_STOP_OVERLAP;
+    stop_z=std_cup_stack_pitch(h);
+    ramp_height=(inner.x-stop_opening.x)/2;
+    ramp_z=stop_z-ramp_height;
+    inner_floor=std_cup_floor(u,v);
+    assert(tip_r>0 && stop_r>0 && ramp_height>=0 && ramp_z>inner_floor);
+    assert(STD_CUP_BASE_STRAIGHT>0 && STD_CUP_BASE_CHAMFER>0);
+    assert(abs(STD_CUP_BASE_STRAIGHT+STD_CUP_BASE_CHAMFER-STD_CUP_BASE_HEIGHT)<0.00001);
+    assert(STD_CUP_STACK_ENGAGEMENT<=STD_CUP_BASE_STRAIGHT);
+    assert(lead>0 && lead<STD_CUP_BASE_STRAIGHT && tip_r>lead);
+    assert(mouth.x<outer.x && mouth_r<STD_CUP_OUTER_RADIUS);
+    assert(STD_CUP_STOP_OVERLAP>STD_INTERFACE_SIDE_GAP);
     difference() {
         union() {
-            translate([STD_CUP_CLEARANCE/2,STD_CUP_CLEARANCE/2,STD_MALE_HEIGHT])
-                linear_extrude(height=h*STD_H)
+            // Upper 45-degree chamfer follows the ordinary wall thickness.
+            translate([u*STD_U/2,v*STD_V/2,0]) {
+                // Lead-in bevel around the complete bottom perimeter.
+                standard_profile_loft(0,lead,
+                    std_cup_bottom(u,v),std_cup_bottom_radius(),tip,tip_r);
+                translate([0,0,lead-STD_JOIN])
+                    linear_extrude(height=STD_CUP_BASE_STRAIGHT-lead+2*STD_JOIN)
+                        standard_rounded_profile(tip,tip_r);
+                standard_profile_loft(STD_CUP_BASE_STRAIGHT,STD_CUP_BASE_HEIGHT,
+                    tip,tip_r,outer,STD_CUP_OUTER_RADIUS);
+            }
+            translate([STD_CUP_CLEARANCE/2,STD_CUP_CLEARANCE/2,
+                       STD_CUP_BASE_HEIGHT-STD_JOIN])
+                linear_extrude(height=std_cup_top(h)-STD_CUP_BASE_HEIGHT+STD_JOIN)
                     standard_rounded_profile(outer,STD_CUP_OUTER_RADIUS,false);
-            for(x=[0:u-1]) for(y=[0:v-1])
-                translate([(x+0.5)*STD_U,(y+0.5)*STD_V,STD_MALE_HEIGHT])
-                    standard_male_interface();
         }
-        // 1.0 mm body walls and flat 1.2 mm floor.
+        // Separate feet at every grid line. Adjacent slopes meet at the base top,
+        // with no horizontal ceiling or rounded void between the feet.
+        if(u>1) for(x=[1:u-1])
+            translate([x*STD_U,-1,0]) standard_cup_grid_relief(v*STD_V+2);
+        if(v>1) for(y=[1:v-1])
+            translate([u*STD_U+1,y*STD_V,0]) rotate([0,0,90])
+                standard_cup_grid_relief(u*STD_U+2);
+        // Flat inside floor, with ordinary 1.0 mm walls.
         translate([STD_CUP_CLEARANCE/2+STD_CUP_WALL,
-                   STD_CUP_CLEARANCE/2+STD_CUP_WALL,STD_CUP_INNER_FLOOR])
-            linear_extrude(height=body_top-STD_CUP_INNER_FLOOR+STD_JOIN)
+                   STD_CUP_CLEARANCE/2+STD_CUP_WALL,inner_floor])
+            linear_extrude(height=ramp_z-inner_floor+STD_JOIN)
                 standard_rounded_profile(inner,STD_CUP_INNER_RADIUS,false);
-        // A short 45-degree transition preserves the 39.1/R2.8 mating mouth.
-        if(transition>0) translate([u*STD_U/2,v*STD_V/2,0])
-            standard_profile_loft(body_top,mouth_z,inner,STD_CUP_INNER_RADIUS,
-                mouth,STD_CUP_MOUTH_RADIUS);
-        translate([STD_CUP_CLEARANCE/2+STD_CUP_MOUTH_WALL,
-                   STD_CUP_CLEARANCE/2+STD_CUP_MOUTH_WALL,mouth_z-STD_JOIN])
-            linear_extrude(height=STD_CUP_MOUTH_DEPTH+2*STD_JOIN)
-                standard_rounded_profile(mouth,STD_CUP_MOUTH_RADIUS,false);
+        translate([u*STD_U/2,v*STD_V/2,0]) {
+            if(ramp_height>0)
+                standard_profile_loft(ramp_z,stop_z,
+                    inner,STD_CUP_INNER_RADIUS,stop_opening,stop_r);
+            // Straight female mouth matching the lower straight foot.
+            translate([0,0,stop_z])
+                linear_extrude(height=STD_CUP_STACK_ENGAGEMENT+STD_JOIN)
+                    standard_rounded_profile(mouth,mouth_r);
+        }
     }
+}
+
+// The shell floor carries the feet; these ribs locate them in their V slots.
+module standard_case_grid_rib(length) {
+    a=STD_CASE_GRID_RIB_WIDTH/2;
+    assert(a>0);
+    translate([0,length/2,0]) rotate([90,0,0])
+        linear_extrude(height=length,center=true)
+            polygon([[-a,-STD_JOIN],[a,-STD_JOIN],
+                [a,STD_CUP_BASE_STRAIGHT],[0,STD_CASE_GRID_RIB_HEIGHT],
+                [-a,STD_CUP_BASE_STRAIGHT]]);
 }
 
 module standard_baseplate(u=4,v=4) {
     assert(std_integer(u) && std_integer(v));
-    difference() {
-        translate([0,0,-STD_JOIN])
-            linear_extrude(height=STD_FEMALE_DEPTH+STD_JOIN)
-                standard_rounded_profile([u*STD_U,v*STD_V],STD_CUP_OUTER_RADIUS,false);
-        for(x=[0:u-1]) for(y=[0:v-1])
-            translate([(x+0.5)*STD_U,(y+0.5)*STD_V,STD_FEMALE_DEPTH])
-                standard_female_interface();
-    }
+    if(u>1) for(x=[1:u-1])
+        translate([x*STD_U,0,0]) standard_case_grid_rib(v*STD_V);
+    if(v>1) for(y=[1:v-1])
+        translate([u*STD_U,y*STD_V,0]) rotate([0,0,90])
+            standard_case_grid_rib(u*STD_U);
 }
 
 module standard_lid(u=4,v=4) {
@@ -132,7 +184,7 @@ module standard_bottom(u=4,v=4,h=2,with_cups=false,stacked=false) {
             color("LightSlateGray") standard_cup_array(u,v,stacked ? 1 : h);
             if(stacked) for(level=[1:h-1])
                 color(level%2 ? "SteelBlue" : "LightSlateGray")
-                translate([0,0,level*STD_H]) standard_cup_array(u,v,1);
+                translate([0,0,level*std_cup_stack_pitch(1)]) standard_cup_array(u,v,1);
         }
 }
 
