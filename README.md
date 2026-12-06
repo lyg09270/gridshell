@@ -7,8 +7,6 @@
 ## UVH 单位关系
 
 ![Cup 与 Box 的 UVH 单位关系](docs/images/uvh-units.png)
-
-U/V 表示平面网格，H 表示垂直堆叠节距。图中的 H 高度是名义节距；Cup 实际外高为 `H × 25 + 1.5 mm`。
 ## 生成示例
 
 在项目根目录运行以下命令，确保 `openscad` 已加入 PATH。
