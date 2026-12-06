@@ -1,0 +1,85 @@
+{
+  "revision": "shallow-interface-v2-light-walls",
+  "units": "mm",
+  "grid_pitch": [
+    42,
+    42,
+    25
+  ],
+  "interface": {
+    "male_height": 1.5,
+    "female_min_depth": 1.7,
+    "side_gap": 0.25,
+    "axial_gap": 0.2,
+    "straight_height": 0.7,
+    "chamfer_height": 0.8,
+    "chamfer_angle_deg": 45,
+    "root_size": [
+      38.6,
+      38.6
+    ],
+    "tip_size": [
+      37,
+      37
+    ],
+    "female_opening": [
+      39.1,
+      39.1
+    ],
+    "root_radius": 2.55,
+    "tip_radius": 1.75,
+    "female_radius": 2.8
+  },
+  "cup": {
+    "minimum_H": 0.5,
+    "H_step": 0.5,
+    "outer_unit": [
+      41.5,
+      41.5
+    ],
+    "inner_unit": [
+      39.5,
+      39.5
+    ],
+    "wall": 1.0,
+    "floor_above_bearing": 1.2,
+    "outer_radius": 4,
+    "inner_radius": 3.0,
+    "total_horizontal_clearance": 0.5,
+    "bearing_z": 1.5,
+    "inner_floor_z": 2.7,
+    "total_height_formula": "25*H+1.5",
+    "stack_translation_formula": "25*H",
+    "mating_mouth": [
+      39.1,
+      39.1
+    ],
+    "mouth_radius": 2.8,
+    "mouth_wall": 1.2,
+    "mouth_depth": 1.7,
+    "transition_height": 0.2
+  },
+  "case": {
+    "wall": 2.0,
+    "cup_gap_per_side": 0.3,
+    "internal_plate_depth": 1.7,
+    "bearing_z": 4.1,
+    "cup_tip_z": 2.6,
+    "external_stacking": false,
+    "original_shell_depth_retained": true,
+    "structural_wall": 2.4,
+    "floor": 2.4,
+    "roof": 2.4,
+    "thinning_method": "Exterior panel reliefs between ribs; corners, rim, floor, roof, hinges and latch mounts retained."
+  },
+  "lid": {
+    "outer_face": "flat",
+    "inside_male_profile": "same as cup bottom",
+    "male_root_z_local": 2.4,
+    "male_tip_z_local": 3.9,
+    "existing_inner_depth": 10,
+    "closed_tip_to_cup_rim_gap": 6.9,
+    "cup_engagement": "not engaged at retained original lid depth"
+  },
+  "validation": "Source-only distribution. Historical exports and verification reports have been archived outside this folder; geometry parameters are unchanged."
+}

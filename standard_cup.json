@@ -1,0 +1,14 @@
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "1U1V0.5H": {"cup_u":"1","cup_v":"1","cup_h":"0.5"},
+    "1U1V1H": {"cup_u":"1","cup_v":"1","cup_h":"1"},
+    "1U1V1.5H": {"cup_u":"1","cup_v":"1","cup_h":"1.5"},
+    "1U1V2H": {"cup_u":"1","cup_v":"1","cup_h":"2"},
+    "1U4V1H": {"cup_u":"1","cup_v":"4","cup_h":"1"},
+    "2U2V0.5H": {"cup_u":"2","cup_v":"2","cup_h":"0.5"},
+    "2U2V1H": {"cup_u":"2","cup_v":"2","cup_h":"1"},
+    "4U4V2H": {"cup_u":"4","cup_v":"4","cup_h":"2"},
+    "4U4V4H": {"cup_u":"4","cup_v":"4","cup_h":"4"}
+  }
+}

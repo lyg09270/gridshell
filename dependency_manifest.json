@@ -1,0 +1,39 @@
+{
+  "project": "standard_rugged_box",
+  "entry_points": [
+    "standard_cup.scad",
+    "standard_rugged_box.scad"
+  ],
+  "required_scad_files": 6,
+  "module_files": 1,
+  "files": [
+    {
+      "path": "lib/standard_dimensions.scad",
+      "sha256": "0a376c17bd46724710cba6679c72a8ecf260f4a86bb07bd0e8d36b2f44cd3a01"
+    },
+    {
+      "path": "lib/standard_interface.scad",
+      "sha256": "5d3bc182f259353f3a93e6ea0467a3c358cecaf5b49c42375c4dc4e4ea582719"
+    },
+    {
+      "path": "lib/standard_parts.scad",
+      "sha256": "f8332dc5025a531aeeab10744479234b323d834d3dece2bb59ef456d4e9ed61a"
+    },
+    {
+      "path": "modules/rugged_box/rugged-box-library.scad",
+      "sha256": "7356d9b9de85c6f4e6a8e42ed404dfa64382137bfcd6da0049d44985c961e38e"
+    },
+    {
+      "path": "standard_cup.scad",
+      "sha256": "82daac1ddc7831596737ab5a694222d588a5020f38ed4c46daf7b01780d91129"
+    },
+    {
+      "path": "standard_rugged_box.scad",
+      "sha256": "15794ac44a654028db614d08b1f156474719d7a9341ecd31148abe9ff7679d4f"
+    }
+  ],
+  "license_files": [
+    "LICENSE",
+    "modules/rugged_box/UPSTREAM.txt"
+  ]
+}

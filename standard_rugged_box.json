@@ -1,0 +1,9 @@
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "4U4V1H": {"case_u":"4","case_v":"4","case_h":"1","part":"assembly","show_cups":"true"},
+    "4U4V2H": {"case_u":"4","case_v":"4","case_h":"2","part":"assembly","show_cups":"true"},
+    "4U4V4H": {"case_u":"4","case_v":"4","case_h":"4","part":"assembly","show_cups":"true"},
+    "4U4V2H_cup_stack_1H": {"case_u":"4","case_v":"4","case_h":"2","part":"cup_stack","show_cups":"true"}
+  }
+}

@@ -1,0 +1,20 @@
+Rugged Storage Box, Parametric and Customizable
+Author: Stephen Kent, smkent on GitHub / bulbasaur0 on Printables
+Source: https://github.com/smkent/monoscad/tree/main/rugged-box
+File: rugged-box/rugged-box-library.scad
+Last upstream file commit: 8de721d4c4dd4a759924b7137ceabb6426a500bf
+Retrieved: 2026-12-05
+SHA256: 7356d9b9de85c6f4e6a8e42ed404dfa64382137bfcd6da0049d44985c961e38e
+
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+The vendored library is unmodified; its attribution/license header is retained.
+The organizer wrapper selects the existing M3x30 configuration and adds the
+host project's existing Gridfinity cup and baseplate modules. Those modules
+retain their existing project license.
+
+Hardware: 6 x M3x30 socket-head screws, without the optional handle.
+Two front clips need 2 screws each; two rear hinges need 1 screw each.
+Screw-length rule: latch_width + 2 * rib_width = 22 + 2 * 4 = 30.
+https://github.com/smkent/monoscad/blob/main/rugged-box/README.md
