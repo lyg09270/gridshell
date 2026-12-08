@@ -1,5 +1,5 @@
 {
-  "revision": "grid-cup-v8-wall-sized-chamfer",
+  "revision": "grid-cup-v11-rounded-cell-feet",
   "units": "mm",
   "grid_pitch": [
     42,
@@ -43,60 +43,48 @@
       39.5
     ],
     "wall": 1.0,
-    "floor_above_base_top": 1.2,
-    "inner_floor_z": 2.7,
+    "multicell_floor_above_feet": 1.2,
+    "single_cell_inner_floor_z": 2.7,
+    "multicell_inner_floor_z": 3.4,
     "outer_radius": 4.0,
     "inner_radius": 3.0,
     "total_horizontal_clearance": 0.5,
-    "base_shape": "Grid feet separated by planar V slots. Lower nominal straight section 0.5 mm; upper chamfer follows 1.0 mm body wall at 45 degrees; total base height 1.5 mm. All foot bottom perimeters have 0.2 mm lead-in chamfers.",
-    "base_height": 1.5,
+    "base_shape": "Each grid cell has a four-corner rounded foot. A 0.2 mm lead-in chamfer, a 0.8 mm straight section and a 1.2 mm upper chamfer at 45 degrees run around each foot. The chamfer seats on the lower cup rim. The feet join above the rim clearance channels.",
+    "base_height": 2.2,
     "base_tip_unit": [
-      39.5,
-      39.5
-    ],
-    "base_tip_radius": 3.0,
-    "base_tip_size_formula": "[42*U-2.5,42*V-2.5] before grid slots",
-    "total_height_formula": "25*H",
-    "stack_translation_formula": "25*H-0.25",
-    "engagement": 0.25,
-    "side_gap": 0.25,
-    "mouth_unit": [
-      40.0,
-      40.0
-    ],
-    "mouth_radius": 3.25,
-    "mouth_bottom_unit": [
-      40.0,
-      40.0
-    ],
-    "mouth_bottom_radius": 3.25,
-    "stop_opening_unit": [
-      38.1,
-      38.1
-    ],
-    "stop_radius": 2.3,
-    "stop_top_z_formula": "25*H-0.25",
-    "stop_land_nominal": 0.5,
-    "stop_land_at_max_side_shift": 0.25,
-    "stop_approach_height": 0.7,
-    "base_straight_height": 0.5,
-    "base_chamfer_height": 1.0,
-    "mouth_lip_wall": 0.75,
-    "mouth_lip_height": 0.25,
-    "bottom_chamfer_height": 0.2,
-    "base_bottom_unit": [
       39.1,
       39.1
     ],
-    "base_bottom_radius": 2.8,
-    "grid_slot_width_at_straight": 2.0,
-    "grid_slot_width_at_bottom": 2.4,
-    "grid_slot_apex_z": 1.5,
-    "stop_approach_angle_deg": 45
+    "base_tip_radius": 2.8,
+    "base_layout": "One unit foot centered on each 42 mm grid cell, regardless of cup footprint.",
+    "total_height_formula": "25*H",
+    "stack_translation_formula": "25*H-1.2",
+    "engagement": 1.2,
+    "foot_straight_section_side_gap": 0.2,
+    "mouth_unit": [
+      39.5,
+      39.5
+    ],
+    "mouth_radius": 3.0,
+    "mouth_profile": "Flush with the straight inner wall from the rim to the floor.",
+    "base_straight_height": 0.8,
+    "base_chamfer_height": 1.2,
+    "bottom_chamfer_height": 0.2,
+    "base_bottom_unit": [
+      38.7,
+      38.7
+    ],
+    "base_bottom_radius": 2.6,
+    "foot_straight_top_z": 1.0,
+    "channel_width_at_straight": 2.9,
+    "channel_width_at_bottom": 3.3,
+    "channel_width_at_seating": 2.5,
+    "channel_top_z": 2.2
   },
   "case": {
     "wall": 2.0,
-    "cup_gap_per_side": 0.3,
+    "cup_gap_per_side": 0.5,
+    "inner_corner_radius": 2.2,
     "bearing_z": 2.4,
     "cup_tip_z": 2.4,
     "external_stacking": false,
@@ -108,10 +96,8 @@
     "grid_rib_width": 1.5,
     "grid_rib_height": 1.25,
     "grid_rib_straight_height": 0.5,
-    "minimum_rib_side_gap": 0.25,
-    "single_cell_rib_side_gap": 0.5,
-    "v_tip_vertical_gap": 0.25,
-    "cup_base_compatibility": "Ribs at 42 mm grid lines enter the Cup V slots; both single-cell and multi-cell feet rest directly on the 2.4 mm case floor."
+    "minimum_centered_rib_side_gap": 0.7,
+    "cup_base_compatibility": "Ribs at 42 mm grid lines run between the individual feet. Both single-cell and multi-cell feet rest directly on the 2.4 mm case floor."
   },
   "lid": {
     "outer_face": "flat",
@@ -122,5 +108,5 @@
     "closed_tip_to_cup_rim_gap": 8.6,
     "cup_engagement": "not engaged at retained original lid depth"
   },
-  "validation": "Cup dimensions verified with OpenSCAD 2021 CGAL. Cup mating intersection is zero volume; 0.02 mm excess insertion hits the bearing stop. Closed 2U2V2H case checked against the filled maximum Cup envelope up to 50 mm: only numerical floor contact (1.36e-9 mm^3, less than 1e-9 mm thick). A 0.05 mm deliberate downward displacement gives 310 mm^3 interference, confirming the check. Any stack with sum H=2 has height 25*sum(H)-0.25*(count-1), not exceeding this envelope. Manufacturing fit still depends on print tolerances."
+  "validation": "OpenSCAD 2021 CGAL checks measured less than 0.001 mm^3 of intersection at 1.2 mm nominal insertion for same-footprint 1U1V, 2U2V and 3U2V pairs, for 2U1V over two 1U1V cups, and for 2U2V over four 1U1V cups or two 2U1V cups. The 2U1V over two 1U1V cups clears a 0.18 mm lateral offset at 1.0 mm insertion. An extra 0.04 mm past nominal seating hits the rims. A centered 2U2V cup rests on the box floor with no rib or wall interference."
 }

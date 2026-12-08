@@ -1,16 +1,18 @@
 // Shallow interface standard. All dimensions are millimetres.
-STD_REVISION = "grid-cup-v8-wall-sized-chamfer";
+STD_REVISION = "grid-cup-v11-rounded-cell-feet";
 STD_U = 42;
 STD_V = 42;
 STD_H = 25;
 STD_CUP_WALL = 1.0;
-STD_CUP_BASE_STRAIGHT = 0.5;
-STD_CUP_BASE_CHAMFER = STD_CUP_WALL;
-STD_CUP_BASE_HEIGHT = STD_CUP_BASE_STRAIGHT+STD_CUP_BASE_CHAMFER;
 STD_CUP_BOTTOM_CHAMFER = 0.2;
-STD_CUP_STACK_ENGAGEMENT = 0.25;
-STD_CUP_STOP_OVERLAP = 0.5;
-STD_CUP_FLOOR = 1.2;
+// Leave one wall thickness of rise above the rim contact for the 45-degree taper.
+STD_CUP_STACK_ENGAGEMENT = 1.2;
+STD_CUP_BASE_HEIGHT = STD_CUP_STACK_ENGAGEMENT+STD_CUP_WALL;
+// Start the perimeter taper early so the foot enters the straight cup bore freely.
+STD_CUP_FOOT_SIDE_GAP = 0.2;
+STD_CUP_FOOT_TAPER_Z = STD_CUP_STACK_ENGAGEMENT-STD_CUP_FOOT_SIDE_GAP;
+STD_CUP_SINGLE_INNER_FLOOR = 2.7;
+STD_CUP_FLOOR_ABOVE_FEET = 1.2;
 STD_CUP_CLEARANCE = 0.5;
 STD_CUP_OUTER_RADIUS = 4;
 STD_CUP_INNER_RADIUS = STD_CUP_OUTER_RADIUS-STD_CUP_WALL;
@@ -30,12 +32,13 @@ STD_CASE_WALL = 2.0; // Ordinary panels only; fittings and bearing datums retain
 STD_CASE_STRUCTURAL_WALL = 2.4;
 STD_CASE_FLOOR = 2.4;
 STD_CASE_ROOF = 2.4;
-STD_CASE_GAP = 0.3;
-STD_CASE_GRID_RIB_WIDTH = 2*(STD_CUP_BASE_CHAMFER-STD_INTERFACE_SIDE_GAP);
-STD_CASE_GRID_RIB_HEIGHT = STD_CUP_BASE_STRAIGHT+STD_CASE_GRID_RIB_WIDTH/2;
+STD_CASE_GAP = 0.5; // Per-side clearance between the cup envelope and case wall.
+STD_CASE_INNER_RADIUS = 2.2;
+STD_CASE_GRID_RIB_WIDTH = 1.5;
+STD_CASE_GRID_RIB_STRAIGHT = 0.5;
+STD_CASE_GRID_RIB_HEIGHT = STD_CASE_GRID_RIB_STRAIGHT+STD_CASE_GRID_RIB_WIDTH/2;
 STD_LID_INNER = 10;
 STD_JOIN = 0.001;
-STD_CUP_INNER_FLOOR = STD_CUP_BASE_HEIGHT+STD_CUP_FLOOR;
 
 function std_integer(n) = is_num(n) && n>=1 && n==floor(n);
 function std_cup_height(h) = is_num(h) && h>=0.5 && h*2==floor(h*2);
@@ -49,15 +52,12 @@ function std_model(u,v,h) =
     str(u,"U",v,"V",h,"H");
 function std_cup_outer(u,v) = [u*STD_U-STD_CUP_CLEARANCE,v*STD_V-STD_CUP_CLEARANCE];
 function std_cup_inner(u,v) = std_cup_outer(u,v)-[2,2]*STD_CUP_WALL;
-function std_cup_tip(u,v) = std_cup_outer(u,v)-[2,2]*STD_CUP_BASE_CHAMFER;
-function std_cup_tip_radius() = STD_CUP_OUTER_RADIUS-STD_CUP_BASE_CHAMFER;
-function std_cup_bottom(u,v) = std_cup_tip(u,v)-[2,2]*STD_CUP_BOTTOM_CHAMFER;
+function std_cup_tip() = std_cup_inner(1,1)-[2,2]*STD_CUP_FOOT_SIDE_GAP;
+function std_cup_tip_radius() = STD_CUP_INNER_RADIUS-STD_CUP_FOOT_SIDE_GAP;
+function std_cup_bottom() = std_cup_tip()-[2,2]*STD_CUP_BOTTOM_CHAMFER;
 function std_cup_bottom_radius() = std_cup_tip_radius()-STD_CUP_BOTTOM_CHAMFER;
-function std_cup_mouth(u,v) = std_cup_tip(u,v)
-    +[2,2]*STD_INTERFACE_SIDE_GAP;
-function std_cup_mouth_radius() = std_cup_tip_radius()
-    +STD_INTERFACE_SIDE_GAP;
-function std_cup_floor(u,v) = STD_CUP_INNER_FLOOR;
+function std_cup_inner_floor(u,v) = u==1 && v==1 ? STD_CUP_SINGLE_INNER_FLOOR
+    : STD_CUP_BASE_HEIGHT+STD_CUP_FLOOR_ABOVE_FEET;
 // H specifies the actual height of one cup, including its bottom feet.
 function std_cup_top(h) = h*STD_H;
 function std_cup_stack_pitch(h) = std_cup_top(h)-STD_CUP_STACK_ENGAGEMENT;

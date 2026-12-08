@@ -6,18 +6,20 @@ include <../modules/rugged_box/rugged-box-library.scad>
 
 function rb_color(which) = which=="top" ? "DarkSlateGray" : "DimGray";
 
-// Straight-sided slot closing at one shared V apex at the base top.
-// Only the overall cup perimeter is rounded; grid slots have planar faces.
-module standard_cup_grid_relief(length) {
-    g=STD_CUP_BASE_CHAMFER;
+// One rounded foot per grid cell, with all four corners matching the unit bore.
+module standard_cup_foot() {
+    tip=std_cup_tip();
+    tip_r=std_cup_tip_radius();
     lead=STD_CUP_BOTTOM_CHAMFER;
-    assert(lead>0 && lead<STD_CUP_BASE_STRAIGHT);
-    translate([0,length/2,0]) rotate([90,0,0])
-        linear_extrude(height=length,center=true)
-            polygon([[-g-lead,-STD_JOIN],[g+lead,-STD_JOIN],
-                [g+lead,0],[g,lead],
-                [g,STD_CUP_BASE_STRAIGHT],[0,STD_CUP_BASE_HEIGHT],
-                [-g,STD_CUP_BASE_STRAIGHT],[-g,lead],[-g-lead,0]]);
+    taper_z=STD_CUP_FOOT_TAPER_Z;
+    assert(STD_CUP_FOOT_SIDE_GAP>0 && lead>0 && lead<taper_z && tip_r>lead);
+    standard_profile_loft(0,lead,std_cup_bottom(),std_cup_bottom_radius(),tip,tip_r);
+    translate([0,0,lead-STD_JOIN])
+        linear_extrude(height=taper_z-lead+2*STD_JOIN)
+            standard_rounded_profile(tip,tip_r);
+    // The 45-degree taper meets the lower cup's flat rim at the seating plane.
+    standard_profile_loft(taper_z,STD_CUP_BASE_HEIGHT,
+        tip,tip_r,std_cup_outer(1,1),STD_CUP_OUTER_RADIUS);
 }
 
 module standard_cup(u=1,v=1,h=1) {
@@ -25,75 +27,37 @@ module standard_cup(u=1,v=1,h=1) {
         "Cup U/V must be integers; H must be >= 0.5 in steps of 0.5.");
     outer=std_cup_outer(u,v);
     inner=std_cup_inner(u,v);
-    tip=std_cup_tip(u,v);
-    tip_r=std_cup_tip_radius();
-    lead=STD_CUP_BOTTOM_CHAMFER;
-    mouth=std_cup_mouth(u,v);
-    mouth_r=std_cup_mouth_radius();
-    stop_opening=std_cup_bottom(u,v)-[2,2]*STD_CUP_STOP_OVERLAP;
-    stop_r=std_cup_bottom_radius()-STD_CUP_STOP_OVERLAP;
-    stop_z=std_cup_stack_pitch(h);
-    ramp_height=(inner.x-stop_opening.x)/2;
-    ramp_z=stop_z-ramp_height;
-    inner_floor=std_cup_floor(u,v);
-    assert(tip_r>0 && stop_r>0 && ramp_height>=0 && ramp_z>inner_floor);
-    assert(STD_CUP_BASE_STRAIGHT>0 && STD_CUP_BASE_CHAMFER>0);
-    assert(abs(STD_CUP_BASE_STRAIGHT+STD_CUP_BASE_CHAMFER-STD_CUP_BASE_HEIGHT)<0.00001);
-    assert(STD_CUP_STACK_ENGAGEMENT<=STD_CUP_BASE_STRAIGHT);
-    assert(lead>0 && lead<STD_CUP_BASE_STRAIGHT && tip_r>lead);
-    assert(mouth.x<outer.x && mouth_r<STD_CUP_OUTER_RADIUS);
-    assert(STD_CUP_STOP_OVERLAP>STD_INTERFACE_SIDE_GAP);
+    inner_floor=std_cup_inner_floor(u,v);
+    assert(STD_CUP_STACK_ENGAGEMENT<STD_CUP_BASE_HEIGHT-STD_JOIN);
+    assert(STD_CUP_BASE_HEIGHT<inner_floor);
+    assert(std_cup_stack_pitch(h)>inner_floor);
     difference() {
         union() {
-            // Upper 45-degree chamfer follows the ordinary wall thickness.
-            translate([u*STD_U/2,v*STD_V/2,0]) {
-                // Lead-in bevel around the complete bottom perimeter.
-                standard_profile_loft(0,lead,
-                    std_cup_bottom(u,v),std_cup_bottom_radius(),tip,tip_r);
-                translate([0,0,lead-STD_JOIN])
-                    linear_extrude(height=STD_CUP_BASE_STRAIGHT-lead+2*STD_JOIN)
-                        standard_rounded_profile(tip,tip_r);
-                standard_profile_loft(STD_CUP_BASE_STRAIGHT,STD_CUP_BASE_HEIGHT,
-                    tip,tip_r,outer,STD_CUP_OUTER_RADIUS);
-            }
+            for(x=[0:u-1]) for(y=[0:v-1])
+                translate([(x+0.5)*STD_U,(y+0.5)*STD_V,0]) standard_cup_foot();
+            // Join all feet above the seating plane, leaving the rim channels clear.
             translate([STD_CUP_CLEARANCE/2,STD_CUP_CLEARANCE/2,
                        STD_CUP_BASE_HEIGHT-STD_JOIN])
                 linear_extrude(height=std_cup_top(h)-STD_CUP_BASE_HEIGHT+STD_JOIN)
                     standard_rounded_profile(outer,STD_CUP_OUTER_RADIUS,false);
         }
-        // Separate feet at every grid line. Adjacent slopes meet at the base top,
-        // with no horizontal ceiling or rounded void between the feet.
-        if(u>1) for(x=[1:u-1])
-            translate([x*STD_U,-1,0]) standard_cup_grid_relief(v*STD_V+2);
-        if(v>1) for(y=[1:v-1])
-            translate([u*STD_U+1,y*STD_V,0]) rotate([0,0,90])
-                standard_cup_grid_relief(u*STD_U+2);
-        // Flat inside floor, with ordinary 1.0 mm walls.
+        // One straight cut from the flat floor through the rim.
         translate([STD_CUP_CLEARANCE/2+STD_CUP_WALL,
                    STD_CUP_CLEARANCE/2+STD_CUP_WALL,inner_floor])
-            linear_extrude(height=ramp_z-inner_floor+STD_JOIN)
+            linear_extrude(height=std_cup_top(h)-inner_floor+STD_JOIN)
                 standard_rounded_profile(inner,STD_CUP_INNER_RADIUS,false);
-        translate([u*STD_U/2,v*STD_V/2,0]) {
-            if(ramp_height>0)
-                standard_profile_loft(ramp_z,stop_z,
-                    inner,STD_CUP_INNER_RADIUS,stop_opening,stop_r);
-            // Straight female mouth matching the lower straight foot.
-            translate([0,0,stop_z])
-                linear_extrude(height=STD_CUP_STACK_ENGAGEMENT+STD_JOIN)
-                    standard_rounded_profile(mouth,mouth_r);
-        }
     }
 }
 
-// The shell floor carries the feet; these ribs locate them in their V slots.
+// The shell floor carries the feet; the ribs sit in the channels between them.
 module standard_case_grid_rib(length) {
     a=STD_CASE_GRID_RIB_WIDTH/2;
     assert(a>0);
     translate([0,length/2,0]) rotate([90,0,0])
         linear_extrude(height=length,center=true)
             polygon([[-a,-STD_JOIN],[a,-STD_JOIN],
-                [a,STD_CUP_BASE_STRAIGHT],[0,STD_CASE_GRID_RIB_HEIGHT],
-                [-a,STD_CUP_BASE_STRAIGHT]]);
+                [a,STD_CASE_GRID_RIB_STRAIGHT],[0,STD_CASE_GRID_RIB_HEIGHT],
+                [-a,STD_CASE_GRID_RIB_STRAIGHT]]);
 }
 
 module standard_baseplate(u=4,v=4) {
@@ -126,7 +90,7 @@ module standard_case_setup(u=4,v=4,h=2) {
     assert(u>=2,"The retained two-latch case requires U >= 2.");
     rbox(width=std_inner_x(u),length=std_inner_y(v),
         bottom_height=h*STD_H,top_height=STD_LID_INNER,
-        corner_radius=2,edge_chamfer_proportion=0.4,
+        corner_radius=STD_CASE_INNER_RADIUS,edge_chamfer_proportion=0.4,
         lip_seal_type="none",reinforced_corners=false,
         latch_type="clip",latch_count=2,
         top_grip=false,hinge_end_stops=false,handle=false,label=false)

@@ -12,5 +12,6 @@ $fs=0.4;
 echo(model=std_cup_model(cup_u,cup_v,cup_h),
     nominal_mm=[cup_u*STD_U,cup_v*STD_V,cup_h*STD_H],
     actual_mm=concat(std_cup_outer(cup_u,cup_v),[std_cup_top(cup_h)]),
-    stacking_pitch_mm=std_cup_stack_pitch(cup_h),engagement_mm=STD_CUP_STACK_ENGAGEMENT);
+    stacking_pitch_mm=std_cup_stack_pitch(cup_h),engagement_mm=STD_CUP_STACK_ENGAGEMENT,
+    foot_side_gap_mm=STD_CUP_FOOT_SIDE_GAP);
 standard_cup(cup_u,cup_v,cup_h);

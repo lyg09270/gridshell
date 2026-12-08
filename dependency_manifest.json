@@ -9,15 +9,15 @@
   "files": [
     {
       "path": "lib/standard_dimensions.scad",
-      "sha256": "553a9ae26d4c3dbe639a1c1534c6279787bafc28cd7bbd5efa81546942196a8d"
+      "sha256": "59430ad40147ded36c64277c6d43debafb1cfdaeef7236917c7493ae13f206c4"
     },
     {
       "path": "lib/standard_interface.scad",
-      "sha256": "5d3bc182f259353f3a93e6ea0467a3c358cecaf5b49c42375c4dc4e4ea582719"
+      "sha256": "855408d6f8c69952bea256fa8badd252312fe3d78d61cbe40e86b118ccf2fe67"
     },
     {
       "path": "lib/standard_parts.scad",
-      "sha256": "a99d94f7d537f8a61594842c0f3f607ef9143d8a1dd551c65ef5d1de3f587149"
+      "sha256": "b57e4446b462cd6c9f897645f8baf3f7a6d8b05c5369781f70e459c8bb6791db"
     },
     {
       "path": "modules/rugged_box/rugged-box-library.scad",
@@ -25,7 +25,7 @@
     },
     {
       "path": "standard_cup.scad",
-      "sha256": "958d8a5ca983681136df002ae48fc296d743dc336e98cb176fe2a143dd8d711f"
+      "sha256": "56c3bda38c1cb39187eecbc73509967d90e9bc6b824b39b5739ea6a93b02a1b6"
     },
     {
       "path": "standard_rugged_box.scad",
