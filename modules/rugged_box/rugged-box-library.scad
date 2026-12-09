@@ -158,6 +158,8 @@ module rbox(
  *  - lip_thickness: Thickness to add to the wall thickness for the box lip
  *  - rib_width: Base thickness of the support ribs. The latch ribs are this
  *    thick, while the hinge and side ribs are twice this thick.
+ *  - lid_mount_extension: Extra width per side along the screw axis, added
+ *    to the front latch opening and to the middle of the lid hinge.
  *  - latch_width: Latch side-to-side width
  *  - latch_screw_separation: Distance between the latch hinge and catch screws
  *    which determines the latch vertical size
@@ -198,11 +200,13 @@ module rbox_size_adjustments(
     size_tolerance=0.05,
     clip_latch_radius=latch_base_size,
     clip_latch_grip_length=latch_base_size * 2.5,
-    clip_latch_open_angle=-135
+    clip_latch_open_angle=-135,
+    lid_mount_extension=0
 ) {
     $b_wall_thickness = wall_thickness;
     $b_lip_thickness = lip_thickness;
     $b_rib_width = rib_width;
+    $b_lid_mount_extension = lid_mount_extension;
     $b_size_tolerance = size_tolerance;
     $b_latch_width = latch_width;
     $b_latch_screw_separation = latch_screw_separation;
@@ -240,7 +244,10 @@ module rbox_for_bottom() { _box_part_setup("bottom") children(); }
 
 module rbox_for_interior() { translate([0, 0, $b_wall_thickness]) children(); }
 
-module rbox_latch(placement="print") { _latch(placement); }
+module rbox_latch(placement="print") {
+    let($b_latch_width = _front_latch_mount_width())
+    _latch(placement);
+}
 
 module rbox_stacking_latch(placement="print") { _stacking_latch(placement); }
 
@@ -421,7 +428,7 @@ module rbox_bom() {
     );
 
     module rbox_bom_impl() {
-        screw_length_base = $b_latch_width + $b_rib_width * 2;
+        screw_length_base = _front_latch_mount_width() + 2 * $b_rib_width;
         screw_count_base = (
             // 2 for each latch, 1 for each hinge
             _compute_latch_count() * (2 + 1)
@@ -583,6 +590,9 @@ function _latch_offset_from_base() = (
 );
 
 function _latch_width() = ($b_latch_width - $b_size_tolerance * 2);
+
+function _front_latch_mount_width() = $b_latch_width + 2 * $b_lid_mount_extension;
+function _front_latch_width() = _front_latch_mount_width() - 2 * $b_size_tolerance;
 
 function _stacking_latches_enabled() = (
     $b_outer_height > stacking_latch_screw_separation * 2.0
@@ -1252,8 +1262,8 @@ module _box_latch_rib() {
 
 module _box_latch_ribs() {
     mirror([0, 1, 0])
-    _box_attachment_placement() {
-        // Latch ribs
+    _box_attachment_placement()
+    let($b_latch_width = _front_latch_mount_width()) {
         _box_attachment_rib_pair()
         _box_latch_rib();
         // Handle rib
@@ -1390,6 +1400,7 @@ module _box_hinge_ribs_top() {
             _box_hinge_rib_body(top_hinge_width);
         }
     }
+
 }
 
 module _box_hinge_rib_bottom(width=0) {
@@ -1418,7 +1429,10 @@ module _box_hinge_rib_bottom_end_stop(width=0) {
 }
 
 module _box_hinge_ribs() {
+    // Keep the attachment centers and bottom rib widths. Space the bottom
+    // ribs apart to make room for the wider central lid knuckle.
     _box_attachment_placement(hinge=true)
+    let($b_latch_width = $b_latch_width + 2 * $b_lid_mount_extension)
     difference() {
         union() {
             if ($b_part == "bottom") {

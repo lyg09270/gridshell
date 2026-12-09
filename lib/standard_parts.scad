@@ -107,7 +107,7 @@ module standard_case_setup(u=4,v=4,h=2) {
         lip_thickness=2,rib_width=STD_CASE_RIB_WIDTH,latch_width=STD_CASE_LATCH_WIDTH,
         latch_screw_separation=STD_CASE_LATCH_SCREW_SEPARATION,size_tolerance=0.2,
         clip_latch_radius=STD_CASE_LATCH_RADIUS,clip_latch_grip_length=STD_CASE_LATCH_GRIP_LENGTH,
-        clip_latch_open_angle=-150)
+        clip_latch_open_angle=-150,lid_mount_extension=STD_CASE_LID_MOUNT_EXTENSION)
     children();
 }
 
@@ -135,7 +135,7 @@ module standard_shell_body() {
     side_spans=[[-side_half,side_ribs[0]-keep_rib],
                 [side_ribs[0]+keep_rib,side_ribs[1]-keep_rib],
                 [side_ribs[1]+keep_rib,side_half]];
-    keep_mount=$b_latch_width/2+2*$b_rib_width+screw_eyelet_radius+2;
+    keep_mount=_front_latch_mount_width()/2+2*$b_rib_width+screw_eyelet_radius+2;
     front_half=min($b_inner_width/2-8,rb_latch_hinge_position()-keep_mount);
     difference() {
         rbox_body();
@@ -176,7 +176,7 @@ module standard_case_part(selected="bottom",u=4,v=4,h=2,with_cups=false,stacked=
 
 module standard_latch(u=4,v=4,h=2) {
     standard_case_setup(u,v,h)
-    translate([0,0,_latch_width()/2]) rbox_latch();
+    translate([0,0,_front_latch_width()/2]) rbox_latch();
 }
 
 module standard_latch_set(u=4,v=4,h=2,gap=2) {

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "lib/standard_dimensions.scad",
-      "sha256": "e8a63bb15f7eb57f05a83606790bcc53b7d4482666a8fe2940945f7cd8a75797"
+      "sha256": "82d23a66f31e1d4012aff7658c9c35c48f1eedb49e8b9145f9fbdaff6f8bca15"
     },
     {
       "path": "lib/standard_interface.scad",
@@ -17,11 +17,11 @@
     },
     {
       "path": "lib/standard_parts.scad",
-      "sha256": "1e5a785e847ce8b2160c6b700fb90a05ff0b2873937f9818b4db7b1ca1dda556"
+      "sha256": "a4a9d2782f8646a9f5427a6ff415df697387a2687745e294694d25ab945489b9"
     },
     {
       "path": "modules/rugged_box/rugged-box-library.scad",
-      "sha256": "87c16772a9192ec4736bd68e58a9feb0895d1631c6d480acb4e9e5a16cc4ba3a"
+      "sha256": "f99425113ac571c7d047bd022fecc95b5a7b4640d1efb15c9c5c351e702c508e"
     },
     {
       "path": "standard_cup.scad",
@@ -29,7 +29,7 @@
     },
     {
       "path": "standard_rugged_box.scad",
-      "sha256": "64ba6aa42cae4277209f0d825c1248103ee7eaceb64eaa397c7f05d4a2b24bb2"
+      "sha256": "266bbf12f007c70247baa1ac8f316efa00f45d653a9589062f9abfc46f92355a"
     }
   ],
   "license_files": [

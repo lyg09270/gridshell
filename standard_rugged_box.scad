@@ -1,6 +1,6 @@
 /* Standard rugged case: open in OpenSCAD 2023+ / development snapshot.
  * Model name describes the usable grid/stacking class, not the outer shell bbox.
- * Default: 4U4V2H (168 x 168 mm grid, 48.8 mm cup height), 6 x M3x25 screws.
+ * Default: 4U4V2H (168 x 168 mm grid, 48.8 mm cup height), 6 x M3x30 screws.
  */
 include <lib/standard_parts.scad>
 

@@ -1,5 +1,5 @@
 // Shallow interface standard. All dimensions are millimetres.
-STD_REVISION = "grid-cup-v13-compact-latch";
+STD_REVISION = "grid-cup-v14-compact-latch-m3x30";
 STD_U = 42;
 STD_V = 42;
 STD_H = 25; // Foot to rim for one 1H Cup.
@@ -32,11 +32,14 @@ STD_CASE_WALL = 2.0; // Ordinary panels only; fittings and bearing datums retain
 STD_CASE_STRUCTURAL_WALL = 2.4;
 STD_CASE_FLOOR = 2.4;
 STD_CASE_ROOF = 2.4;
-STD_CASE_RIB_WIDTH = 3.5;
 STD_CASE_LATCH_WIDTH = 18;
+STD_CASE_SCREW_LENGTH = 30;
+STD_CASE_RIB_WIDTH = 3.5;
+// Extra screw span per side, added to the front latch opening and central hinge.
+STD_CASE_LID_MOUNT_EXTENSION = (STD_CASE_SCREW_LENGTH-STD_CASE_LATCH_WIDTH)/2-STD_CASE_RIB_WIDTH;
 STD_CASE_LATCH_SCREW_SEPARATION = 16;
 STD_CASE_LATCH_RADIUS = 3.9;
-STD_CASE_LATCH_GRIP_LENGTH = 6;
+STD_CASE_LATCH_GRIP_LENGTH = 8;
 STD_CASE_GAP = 0.5; // Per-side clearance between the cup envelope and case wall.
 STD_CASE_INNER_RADIUS = 2.2;
 STD_CASE_GRID_RIB_WIDTH = 1.5;

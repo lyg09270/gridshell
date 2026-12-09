@@ -9,11 +9,13 @@ Upstream SHA256: 7356d9b9de85c6f4e6a8e42ed404dfa64382137bfcd6da0049d44985c961e38
 License: Creative Commons Attribution-ShareAlike 4.0 International
 https://creativecommons.org/licenses/by-sa/4.0/
 https://creativecommons.org/licenses/by-sa/4.0/legalcode
-The vendored library adds parameters for the clip radius, grip length and preview angle,
-with the upstream values as defaults. The attribution and license header
-is retained. The organizer adds its cup and baseplate modules.
+The vendored library adds parameters for the clip radius, grip length, preview angle,
+and mount extension, with the upstream behavior as default. The attribution and
+license header is retained. The organizer adds its cup and baseplate modules.
 
-Organizer hardware: 3 x M3x25 socket-head screws for U=1 and 6 for U>=2.
+Organizer hardware: 3 x M3x30 socket-head screws for U=1 and 6 for U>=2.
 Each front clip uses two screws and each rear hinge uses one.
-Screw-length rule: latch_width + 2 * rib_width = 18 + 2 * 3.5 = 25.
+Front latch and rear hinge screw spans: latch_width + 2 * (rib_width + lid_mount_extension) = 30 mm.
+The hinge extension widens the central lid knuckle and shifts the bottom knuckles outwards.
+The front latch and opening are widened at the center, so the lid and bottom ears line up.
 https://github.com/smkent/monoscad/blob/main/rugged-box/README.md
