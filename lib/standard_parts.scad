@@ -71,7 +71,16 @@ module standard_baseplate(u=4,v=4) {
 
 module standard_lid(u=4,v=4) {
     union() {
-        standard_shell_body();
+        difference() {
+            standard_shell_body();
+            // The front skirt sweeps inward just before the lid lifts clear of the cup.
+            tol=STD_LID_INNER_RELIEF_TOLERANCE;
+            relief=STD_LID_FRONT_SWING_RELIEF;
+            translate([0,-relief/2,STD_CASE_ROOF+0.4])
+                linear_extrude(height=STD_LID_INNER)
+                    standard_rounded_profile([std_inner_x(u)+2*tol,std_inner_y(v)+2*tol+relief],
+                        STD_CASE_INNER_RADIUS);
+        }
         // Same 1.5 mm male profile, mounted on the existing inner roof.
         color(rb_color("top"))
         for(x=[0:u-1]) for(y=[0:v-1])
@@ -87,16 +96,18 @@ module standard_cup_array(u=4,v=4,h=2,gap=0) {
 
 module standard_case_setup(u=4,v=4,h=2) {
     assert(std_integer(u) && std_integer(v) && std_integer(h));
-    assert(u>=2,"The retained two-latch case requires U >= 2.");
     rbox(width=std_inner_x(u),length=std_inner_y(v),
-        bottom_height=h*STD_H,top_height=STD_LID_INNER,
+        bottom_height=std_case_bottom_inner_height(h,top_hinge_eyelet_position_tolerance),
+        top_height=STD_LID_INNER,
         corner_radius=STD_CASE_INNER_RADIUS,edge_chamfer_proportion=0.4,
         lip_seal_type="none",reinforced_corners=false,
-        latch_type="clip",latch_count=2,
+        latch_type="clip",latch_count=std_case_latch_count(u),
         top_grip=false,hinge_end_stops=false,handle=false,label=false)
     rbox_size_adjustments(wall_thickness=STD_CASE_STRUCTURAL_WALL,
-        lip_thickness=2,rib_width=4,latch_width=22,
-        latch_screw_separation=20,size_tolerance=0.2)
+        lip_thickness=2,rib_width=STD_CASE_RIB_WIDTH,latch_width=STD_CASE_LATCH_WIDTH,
+        latch_screw_separation=STD_CASE_LATCH_SCREW_SEPARATION,size_tolerance=0.2,
+        clip_latch_radius=STD_CASE_LATCH_RADIUS,clip_latch_grip_length=STD_CASE_LATCH_GRIP_LENGTH,
+        clip_latch_open_angle=-150)
     children();
 }
 
@@ -132,8 +143,10 @@ module standard_shell_body() {
             for(span=side_spans)
                 scale([s,1,1]) rotate([0,0,-90])
                     standard_wall_panel(span,$b_inner_width/2);
-            scale([1,s,1])
-                standard_wall_panel([-front_half,front_half],$b_inner_length/2);
+            // The center of a one-column case carries the latch and hinge.
+            if($b_latch_count==2)
+                scale([1,s,1])
+                    standard_wall_panel([-front_half,front_half],$b_inner_length/2);
         }
     }
 }
@@ -143,17 +156,17 @@ module standard_bottom(u=4,v=4,h=2,with_cups=false,stacked=false) {
         standard_shell_body();
         translate([-u*STD_U/2,-v*STD_V/2,STD_CASE_FLOOR]) standard_baseplate(u,v);
     }
-    if(with_cups)
-        translate([-u*STD_U/2,-v*STD_V/2,std_case_cup_origin()]) {
-            color("LightSlateGray") standard_cup_array(u,v,stacked ? 1 : h);
-            if(stacked) for(level=[1:h-1])
-                color(level%2 ? "SteelBlue" : "LightSlateGray")
-                translate([0,0,level*std_cup_stack_pitch(1)]) standard_cup_array(u,v,1);
+    if(with_cups) {
+        layer_h=stacked ? (h==1 ? 0.5 : 1) : h;
+        for(level=[0:h/layer_h-1]) {
+            cup_z=std_case_cup_origin()+level*std_cup_stack_pitch(layer_h);
+            color(level%2 ? "SteelBlue" : "LightSlateGray")
+                translate([-u*STD_U/2,-v*STD_V/2,cup_z]) standard_cup_array(u,v,layer_h);
         }
+    }
 }
 
 module standard_case_part(selected="bottom",u=4,v=4,h=2,with_cups=false,stacked=false) {
-    assert(!stacked || h>=2);
     standard_case_setup(u,v,h)
     rbox_part(selected) {
         standard_bottom(u,v,h,with_cups,stacked);
@@ -161,14 +174,19 @@ module standard_case_part(selected="bottom",u=4,v=4,h=2,with_cups=false,stacked=
     }
 }
 
-module standard_latch() {
-    standard_case_setup()
-    translate([0,0,(22-2*0.2)/2]) rbox_latch();
+module standard_latch(u=4,v=4,h=2) {
+    standard_case_setup(u,v,h)
+    translate([0,0,_latch_width()/2]) rbox_latch();
+}
+
+module standard_latch_set(u=4,v=4,h=2,gap=2) {
+    for(x=[0:std_case_latch_count(u)-1])
+        translate([x*(40+gap),0,0]) standard_latch(u,v,h);
 }
 
 module standard_print_layout(u=4,v=4,h=2,gap=2) {
     standard_case_part("bottom",u,v,h);
     translate([std_inner_x(u)+2*(STD_CASE_WALL+2)+8+12,0,0])
         standard_case_part("top",u,v,h);
-    for(x=[0:1]) translate([x*(40+gap),-std_inner_y(v)/2-40,0]) standard_latch();
+    translate([0,-std_inner_y(v)/2-40,0]) standard_latch_set(u,v,h,gap);
 }

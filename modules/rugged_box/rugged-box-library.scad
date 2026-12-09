@@ -169,6 +169,9 @@ module rbox(
  *  - stacking_separation: The vertical distance between two stacked boxes.
  *    Used for stacking latch attachment placement.
  *  - size_tolerance: Size subtracted from latch and upper hinge widths for fit
+ *  - clip_latch_radius: Outer radius of the front clip's pivot and catch
+ *  - clip_latch_grip_length: Distance the clip's grip extends past the catch
+ *  - clip_latch_open_angle: Clip rotation in the open assembly view
  *
  * Example:
  *
@@ -192,7 +195,10 @@ module rbox_size_adjustments(
     latch_amount_on_top=0,
     third_hinge_width=0,
     stacking_separation=0,
-    size_tolerance=0.05
+    size_tolerance=0.05,
+    clip_latch_radius=latch_base_size,
+    clip_latch_grip_length=latch_base_size * 2.5,
+    clip_latch_open_angle=-135
 ) {
     $b_wall_thickness = wall_thickness;
     $b_lip_thickness = lip_thickness;
@@ -201,6 +207,9 @@ module rbox_size_adjustments(
     $b_latch_width = latch_width;
     $b_latch_screw_separation = latch_screw_separation;
     $b_latch_amount_on_top = _init_latch_amount_on_top(latch_amount_on_top);
+    $b_clip_latch_radius = clip_latch_radius;
+    $b_clip_latch_grip_length = clip_latch_grip_length;
+    $b_clip_latch_open_angle = clip_latch_open_angle;
     $b_third_hinge_width = third_hinge_width;
     $b_stacking_separation = stacking_separation;
     // Set computed values
@@ -332,7 +341,7 @@ module rbox_part(part) {
                     ])
                     mirror([0, 1, 0])
                     _box_attachment_placement()
-                    rotate([-135, 0, 0])
+                    rotate([$b_clip_latch_open_angle, 0, 0])
                     rbox_latch(placement="box-preview");
                 }
             }
@@ -1620,22 +1629,23 @@ module _box_label(placement="default") {
 // Clip latches
 
 module _clip_latch_shape() {
-    bw = latch_base_size - screw_hole_diameter / 2;
+    radius = $b_clip_latch_radius;
+    bw = radius - screw_hole_diameter / 2;
     shd = screw_hole_diameter + screw_hole_diameter_size_tolerance;
     _round_shape($b_edge_radius)
     difference() {
         union() {
             // Catch eyelets
             translate([0, $b_latch_screw_separation])
-            circle(r=latch_base_size);
+            circle(r=radius);
             // Hinge eyelet and main body
             hull() {
-                circle(r=latch_base_size);
-                translate([-latch_base_size, 0])
+                circle(r=radius);
+                translate([-radius, 0])
                 square([bw, $b_latch_screw_separation]);
             }
-            translate([-latch_base_size, 0])
-            square([bw, $b_latch_screw_separation + latch_base_size * 2.5]);
+            translate([-radius, 0])
+            square([bw, $b_latch_screw_separation + $b_clip_latch_grip_length]);
         }
         // Hinge hole
         circle(d=shd + screw_hole_diameter_fit);
@@ -1645,7 +1655,7 @@ module _clip_latch_shape() {
         union() {
             circle(d=shd);
             translate([
-                latch_base_size + bw / 1.6,
+                radius + bw / 1.6,
                 -$b_latch_screw_separation
             ])
             circle(d=shd);

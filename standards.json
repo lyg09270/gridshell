@@ -1,10 +1,10 @@
 {
-  "revision": "grid-cup-v11-rounded-cell-feet",
+  "revision": "grid-cup-v13-compact-latch",
   "units": "mm",
   "grid_pitch": [
     42,
     42,
-    25
+    23.8
   ],
   "interface": {
     "male_height": 1.5,
@@ -57,8 +57,10 @@
     ],
     "base_tip_radius": 2.8,
     "base_layout": "One unit foot centered on each 42 mm grid cell, regardless of cup footprint.",
-    "total_height_formula": "25*H",
-    "stack_translation_formula": "25*H-1.2",
+    "height_1H": 25,
+    "total_height_formula": "23.8*H+1.2",
+    "stack_translation_formula": "23.8*H",
+    "stack_height_formula": "23.8*sum(H)+1.2 for each column of seated cups",
     "engagement": 1.2,
     "foot_straight_section_side_gap": 0.2,
     "mouth_unit": [
@@ -82,13 +84,24 @@
     "channel_top_z": 2.2
   },
   "case": {
+    "minimum_U": 1,
+    "minimum_V": 1,
+    "latch_and_hinge_count": "One of each centered for U=1, two of each for U>=2.",
+    "latch_mount_width": 18,
+    "latch_actual_width": 17.6,
+    "latch_screw_separation": 16,
+    "latch_grip_length": 6,
+    "latch_profile_radius": 3.9,
+    "attachment_rib_width": 3.5,
+    "hardware": "M3x25 socket-head screws, two per latch and one per hinge.",
     "wall": 2.0,
     "cup_gap_per_side": 0.5,
     "inner_corner_radius": 2.2,
     "bearing_z": 2.4,
     "cup_tip_z": 2.4,
     "external_stacking": false,
-    "original_shell_depth_retained": true,
+    "bottom_inner_depth_formula": "23.8*H+1.2-9",
+    "bottom_inner_depth_1H": 16,
     "structural_wall": 2.4,
     "floor": 2.4,
     "roof": 2.4,
@@ -104,9 +117,11 @@
     "inside_male_profile": "Legacy 1.5 mm shallow grid profile, unchanged",
     "male_root_z_local": 2.4,
     "male_tip_z_local": 3.9,
-    "existing_inner_depth": 10,
-    "closed_tip_to_cup_rim_gap": 8.6,
-    "cup_engagement": "not engaged at retained original lid depth"
+    "inner_depth": 10,
+    "front_swing_relief": 0.9,
+    "closed_roof_to_cup_rim_gap": 1.1,
+    "closed_tip_to_cup_rim_gap": -0.4,
+    "cup_engagement": "Boss tips extend 0.4 mm below the rim plane inside cup bores on grid lines. The roof covers the rim with clearance."
   },
   "validation": "OpenSCAD 2021 CGAL checks measured less than 0.001 mm^3 of intersection at 1.2 mm nominal insertion for same-footprint 1U1V, 2U2V and 3U2V pairs, for 2U1V over two 1U1V cups, and for 2U2V over four 1U1V cups or two 2U1V cups. The 2U1V over two 1U1V cups clears a 0.18 mm lateral offset at 1.0 mm insertion. An extra 0.04 mm past nominal seating hits the rims. A centered 2U2V cup rests on the box floor with no rib or wall interference."
 }
